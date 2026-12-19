@@ -17,6 +17,12 @@ function check(trace) {
 }
 const stable = ({ wallMs, ...trace }) => trace;
 
+test('the monotonic clock is virtual: host time does not move it', () => {
+  const before = performance.now();
+  for (const end = process.hrtime.bigint() + 5_000_000n; process.hrtime.bigint() < end;);
+  assert.equal(performance.now(), before);
+});
+
 test('B1-B5 bounded fault/reopen/old-Session table', async () => {
   for (const old of [false, true]) {
     for (const failure of ['compact', 'http', 'malformed']) {

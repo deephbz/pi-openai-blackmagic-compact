@@ -67,6 +67,10 @@ globalThis.Date = class extends HostDate {
   constructor(...args) { super(...(args.length ? args : [now])); }
   static now() { return now; }
 };
+// The monotonic clock is virtual too: Pi stamps each message's durationMs from it, and a replay must be exact.
+// hostNow keeps the real clock for the one wall-time measure, the speed ratio.
+export const hostNow = performance.now.bind(performance);
+performance.now = () => now - 1700000000000;
 Math.random = () => entropy.draw(0x100000000) / 0x100000000;
 crypto.randomUUID = () => {
   const hex = Array.from({ length: 4 }, () => entropy.draw(0x100000000).toString(16).padStart(8, '0')).join('');

@@ -1,4 +1,4 @@
-import { home, reset, advance, installTimers } from './bootstrap.mjs';
+import { home, reset, advance, installTimers, hostNow } from './bootstrap.mjs';
 import { createAgentSession, DefaultResourceLoader, ModelRuntime, SessionManager, SettingsManager } from '@earendil-works/pi-coding-agent';
 import { InMemoryCredentialStore } from '@earendil-works/pi-ai';
 import { getModel } from '@earendil-works/pi-ai/compat';
@@ -26,7 +26,7 @@ function streamReply(index) {
 }
 
 export async function run(seed, actions, { mutant, old = false } = {}) {
-  const started = performance.now();
+  const started = hostNow();
   const entropy = reset(seed);
   const restoreTimers = installTimers();
   const history = [];
@@ -101,7 +101,7 @@ export async function run(seed, actions, { mutant, old = false } = {}) {
       const entries = clone(manager.getEntries());
       history.push({ kind: 'session', before, entries });
     }
-    return { seed, actions, history, choices: entropy.choices, virtualMs: Date.now() - 1700000000000, wallMs: performance.now() - started };
+    return { seed, actions, history, choices: entropy.choices, virtualMs: Date.now() - 1700000000000, wallMs: hostNow() - started };
   } finally { session?.dispose(); globalThis.fetch = originalFetch; restoreTimers(); }
 }
 
